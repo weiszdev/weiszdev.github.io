@@ -16,6 +16,7 @@ Tray 107.9 × 90.4 × 16 mm · lid 117.5 × 95.2 × 26.3 mm (incl. lock pads) ·
   - In SOLIDWORKS: File → Open → STEP (*.step). Answer **Yes** to "run Import Diagnostics" if asked.
 - `make_holder.py` – parametric source (all dimensions at the top); writes the 3MF + STLs.
 - `make_step.py` – rebuilds the same parts as CAD solids and writes `step/` (`pip install cadquery`).
+- `drawings/` – design views (A3): `sheet1_assembly.png`, `sheet2_parts.png`, both in `gunweisz_22lr_box_design_views.pdf` (`python3 make_drawings.py`).
 - `preview/` – renders.
 
 ## Print (X1C)
