@@ -6,6 +6,7 @@
 //   openscad -D 'part="left"'  -o grate_left.stl  litter_grate.scad
 //   openscad -D 'part="right"' -o grate_right.stl litter_grate.scad
 //   openscad -D 'part="leg"'   -o standoff.stl    litter_grate.scad
+//   openscad -D 'part="pin"'   -o seam_pin_x2.stl litter_grate.scad
 //   part="preview" shows the assembled box insert.
 
 part = "preview";        // left | right | leg | preview
@@ -37,6 +38,17 @@ hook_n   = 6;            // number of hooks along the seam
 hook_len = 16;           // length of each hook along the seam
 j_cl     = 0.2;          // horizontal / radial clearance
 j_cv     = 0.15;         // vertical clearance
+
+/* ---------- quarter-turn fasteners at both ends of the seam ----------
+   A pin drops through the left flap and the right ledge. Turn it 90 deg and
+   its bottom tab locks under the ledge, so the left half can't lift off.  */
+pin_y    = 104;          // distance from centre to each pin, along the seam
+pin_d    = 6;            // shaft diameter
+pin_cl   = 0.2;          // radial clearance in the hole
+head_d   = 9;            // countersunk head diameter (flush with the top)
+key_len  = 10.6;         // bottom tab length (rotates under the ledge)
+key_w    = 2.8;          // bottom tab width
+key_t    = 1.6;          // bottom tab thickness (hangs below the grate)
 
 /* ---------- standoffs ---------- */
 leg_h     = 63.5;        // container floor -> underside of grate (2.5")
@@ -90,7 +102,7 @@ js  = jw/2;                       // x of the top seam edge (fold pivot)
 jH  = T - ja + jk;                // pivot -> hook bottom
 jr  = sqrt(jc*jc + jH*jH);        // hook arc radius about pivot
 hook_y = [for (k=[0:hook_n-1])
-          -W/2 + rim + 10 + hook_len/2 + k*(W - 2*rim - 20 - hook_len)/(hook_n-1)];
+          -W/2 + rim + 18 + hook_len/2 + k*(W - 2*rim - 36 - hook_len)/(hook_n-1)];
 
 // cross-sections live in the X-Z plane; ext() extrudes them along Y
 module ext(len, y0=0) translate([0, y0, 0]) rotate([90,0,0])
@@ -145,8 +157,28 @@ module hole_chamfers(side) {
         translate([0,0,T-chamfer]) cylinder(r1=R, r2=R+k+0.01, h=chamfer+0.01, $fn=6);
     }
 }
-module left_half()  difference() { intersection() { left_raw();  chamfer_body(); } hole_chamfers(-1); }
-module right_half() difference() { intersection() { right_raw(); chamfer_body(); } hole_chamfers(1); }
+module pin_holes(countersink) for (sy=[-1,1]) translate([0, sy*pin_y, 0]) {
+    translate([0,0,-1]) cylinder(d=pin_d + 2*pin_cl, h=T+2);
+    translate([0,0,-1]) linear_extrude(T+2)                     // keyway along Y
+        square([key_w + 2*pin_cl, key_len + 2*pin_cl], center=true);
+    if (countersink) translate([0,0,T - (head_d-pin_d)/2])
+        cylinder(d1=pin_d + 2*pin_cl, d2=head_d + 2*pin_cl, h=(head_d-pin_d)/2 + 0.01);
+}
+module left_half()  difference() { intersection() { left_raw();  chamfer_body(); }
+                                   hole_chamfers(-1); pin_holes(true); }
+module right_half() difference() { intersection() { right_raw(); chamfer_body(); }
+                                   hole_chamfers(1);  pin_holes(false); }
+
+// fastener, modelled in place: z=0 is the grate underside, head flush at z=T
+module pin() difference() {
+    union() {
+        translate([0,0,-key_t-0.1]) linear_extrude(key_t)          // locking tab
+            hull() for (sx=[-1,1]) translate([sx*(key_len-key_w)/2, 0]) circle(d=key_w);
+        translate([0,0,-0.2]) cylinder(d=pin_d, h=T + 0.2);          // shaft
+        translate([0,0,T - (head_d-pin_d)/2]) cylinder(d1=pin_d, d2=head_d, h=(head_d-pin_d)/2);
+    }
+    translate([0,0,T-1]) cube([head_d+1, 1.4, 2.01], center=true);  // coin / screwdriver slot
+}
 
 /* ---------- standoff ---------- */
 module leg() {
@@ -184,10 +216,13 @@ if (part == "right") right_half();
 if (part == "section") projection(cut=true) rotate([-90,0,0])
     translate([0, -hook_y[0], 0]) { left_half(); right_half(); }
 if (part == "leg")   leg();
+// printed tab-down: tab flat on the bed, head flares out at 45 deg (no supports)
+if (part == "pin")   translate([0,0,key_t+0.1]) pin();
 if (part == "preview") {
     translate([0,0,leg_h]) {
         color("SandyBrown") left_half();
         color("Peru") right_half();
     }
     for (p=legs) translate([p[0],p[1],0]) color("SlateGray") leg();
+    for (sy=[-1,1]) translate([0, sy*pin_y, leg_h]) rotate(90) color("SteelBlue") pin();
 }
