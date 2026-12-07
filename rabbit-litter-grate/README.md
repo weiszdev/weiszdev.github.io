@@ -18,7 +18,7 @@ A two-piece hex-grid floor that sits 2.5" (63.5 mm) above the floor of the clear
 
 **Chamfers:** All top and bottom edges have a 1 mm chamfer: the outer rim and every hex opening. Two places are left square: the seam lock edges, and the 8 openings the standoffs snap into, so the barbs have a square edge to catch.
 
-**Finger notches:** Each half has a 24 mm chamfered notch in one outer corner, both on the same long side. Hook a finger in to lift the grate out, or to tilt the left half up and unhook it.
+**Finger notches:** Each half has a 24 mm notch in one outer corner. The points where it meets the edge are rounded to 3 mm and chamfered, both on the same long side. Hook a finger in to lift the grate out, or to tilt the left half up and unhook it.
 
 **Seam joint (tilt and fold):** The left half has a 12 mm flap on top with 6 hooks underneath. The right half has a matching ledge with 6 pockets. To assemble, tilt the left half up about 45°, drop its hooks into the pockets, and fold it down flat. The hook faces are arcs centred on the top seam edge. Flat, the halves can't pull apart, push together or slide along the seam. They come apart only by tilting the left half back up.
 

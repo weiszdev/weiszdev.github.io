@@ -172,12 +172,28 @@ module pin_holes(countersink) for (sy=[-1,1]) translate([0, sy*pin_y, 0]) {
     if (countersink) translate([0,0,T - (head_d-pin_d)/2])
         cylinder(d1=pin_d + 2*pin_cl, d2=head_d + 2*pin_cl, h=(head_d-pin_d)/2 + 0.01);
 }
-module finger_notches(side)
-    for (c=notch_corners) if (c[0] == side) translate(notch_c(c)) {
-        translate([0,0,-1]) cylinder(d=notch_d, h=T+2, $fn=96);
-        translate([0,0,-0.01]) cylinder(d1=notch_d+2*chamfer+0.02, d2=notch_d, h=chamfer+0.01, $fn=96);
-        translate([0,0,T-chamfer]) cylinder(d1=notch_d, d2=notch_d+2*chamfer+0.02, h=chamfer+0.01, $fn=96);
+notch_fillet = 3;        // rounds the two points where the notch meets the edge
+// material near one notch, with the notch cut and its two points rounded
+module notched2d(c) offset(r=notch_fillet) offset(delta=-notch_fillet)
+    difference() { outline2d(); translate(notch_c(c)) circle(d=notch_d, $fn=96); }
+// what gets removed around one notch (local window only)
+module notch_cut2d(c) intersection() {
+    translate(notch_c(c)) square(2*notch_d, center=true);
+    difference() { offset(delta=5) outline2d(); notched2d(c); }
+}
+module finger_notches(side) {
+    n = 5;                                          // chamfer steps (0.2 mm each)
+    for (c=notch_corners) if (c[0] == side) {
+        translate([0,0,-1]) linear_extrude(T+2) notch_cut2d(c);
+        for (k=[0:n-1]) {
+            g = chamfer*(n-k)/n;                     // 1.0 -> 0.2 mm
+            translate([0,0, k*chamfer/n - (k==0?0.01:0)])
+                linear_extrude(chamfer/n + 0.01) offset(delta=g) notch_cut2d(c);
+            translate([0,0, T - (k+1)*chamfer/n])
+                linear_extrude(chamfer/n + (k==0?0.01:0) + 0.001) offset(delta=g) notch_cut2d(c);
+        }
     }
+}
 module left_half()  difference() { intersection() { left_raw();  chamfer_body(); }
                                    hole_chamfers(-1); pin_holes(true);  finger_notches(-1); }
 module right_half() difference() { intersection() { right_raw(); chamfer_body(); }
