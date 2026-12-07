@@ -6,14 +6,18 @@ A two-piece hex-grid floor that sits 2.5" (63.5 mm) above the floor of the clear
 
 | File | Print | Notes |
 |---|---|---|
-| `grate_left.stl` | 1× | 186.5 × 234 × 6.35 mm, has the dovetail tabs |
-| `grate_right.stl` | 1× | 178.5 × 234 × 6.35 mm, has the dovetail sockets |
+| `grate_left.stl` | 1× | 184.5 × 234 × 6.35 mm, has the flap with hooks. It is exported **upside down** (top face on the bed) so it prints without supports |
+| `grate_right.stl` | 1× | 184.3 × 234 × 6.35 mm, has the ledge with pockets. Print it right side up |
 | `standoff_x8.stl` | 8× | 71 mm tall. Print it upright, with the chamfered end on the bed |
 | `litter_grate.scad` | — | Parametric source for all the parts |
 
 **Dimensions:** The 357 × 234 mm outline with an 18 mm corner radius was measured from a photo, using a 3" Post-it note for scale. Measure your cardboard template, set `L` and `W` in the `.scad` file and re-export.
 
-**Grid:** The hexagon openings are 14 mm from point to point (12.1 mm across the flats). The walls between them are 2.4 mm and there is a 6 mm solid rim. A solid strip about 24 mm wide down the centre holds 5 dovetails.
+**Grid:** The hexagon openings are 14 mm from point to point (12.1 mm across the flats). The walls between them are 2.4 mm and there is a 6 mm solid rim. A solid strip down the centre holds the seam joint.
+
+**Seam joint (tilt and fold):** The left half has a 12 mm flap on top with 6 hooks underneath. The right half has a matching ledge with 6 pockets. To assemble, tilt the left half up about 45°, drop its hooks into the pockets, and fold it down flat. The hook faces are arcs centred on the top seam edge. Flat, the halves can't pull apart, push together or slide along the seam. They come apart only by tilting the left half back up.
+
+![joint](joint_section.png)
 
 **Standoffs:** There are 8 in total, 4 under each half, so each half stands on its own. Four go near the corners and four sit beside the seam. Each one sits in the hex cell closest to the point 30 mm in from the wall. The plug on top has a slot that lets it flex. Push it up through a hex hole from underside until the barbs click over the top surface. The 20 mm column carries the load.
 

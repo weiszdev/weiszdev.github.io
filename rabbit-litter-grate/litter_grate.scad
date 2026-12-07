@@ -20,14 +20,22 @@ T        = 6.35;         // plate thickness (1/4")
 hex_vv   = 14;           // hole size, vertex-to-vertex (largest opening)
 wall     = 2.4;          // web between holes (6 x 0.4 mm lines)
 rim      = 6;            // solid border around the outside
-seam_w   = 20;           // solid strip down the middle that holds the joint
+seam_w   = 23;           // solid strip down the middle (must exceed jw + ~10)
 
-/* ---------- dovetail joint ---------- */
-dt_count = 5;            // number of dovetails along the seam
-dt_root  = 9;            // width at the seam line
-dt_head  = 15;           // width at the tip
-dt_depth = 8;            // how far tabs reach into the other half (< seam_w/2)
-dt_clear = 0.15;         // per-side clearance (tune for your printer)
+/* ---------- tilt-and-fold hook joint ----------
+   The left half has a flap on top with hooks underneath. The right half has a
+   matching ledge with pockets. To assemble, tilt the left half about 45 deg
+   (outer end up), drop the hooks into the pockets, and fold it down flat.
+   The hook faces are arcs about the top seam edge, so they only come out by
+   tilting back the same way. They can't slide apart in X or Y.          */
+jw       = 12;           // joint width (overlap of flap over ledge)
+ja       = 3.6;          // ledge thickness under the flap (flap = T - ja)
+jk       = 1.8;          // hook depth below the flap
+jc       = 4;            // hook width at its tip
+hook_n   = 6;            // number of hooks along the seam
+hook_len = 16;           // length of each hook along the seam
+j_cl     = 0.2;          // horizontal / radial clearance
+j_cv     = 0.15;         // vertical clearance
 
 /* ---------- standoffs ---------- */
 leg_h     = 63.5;        // container floor -> underside of grate (2.5")
@@ -77,24 +85,45 @@ module outline2d()
 module plate2d()
     difference() { outline2d(); for (h=holes) translate(h) hex2d(R); }
 
-dt_pitch = (W - 2*rim - 2*corner_r) / dt_count;
-module tabs2d(grow=0)
-    for (k=[0:dt_count-1])
-        translate([0, -W/2 + rim + corner_r + dt_pitch*(k+0.5)])
-            offset(delta=grow)
-                polygon([[-1, -dt_root/2], [dt_depth, -dt_head/2],
-                         [dt_depth, dt_head/2], [-1, dt_root/2]]);
+js  = jw/2;                       // x of the top seam edge (fold pivot)
+jH  = T - ja + jk;                // pivot -> hook bottom
+jr  = sqrt(jc*jc + jH*jH);        // hook arc radius about pivot
+hook_y = [for (k=[0:hook_n-1])
+          -W/2 + rim + 10 + hook_len/2 + k*(W - 2*rim - 20 - hook_len)/(hook_n-1)];
 
-module left2d()
+// cross-sections live in the X-Z plane; ext() extrudes them along Y
+module ext(len, y0=0) translate([0, y0, 0]) rotate([90,0,0])
+    linear_extrude(height=len, center=true) children();
+module hook2d(r, cl=0)
     intersection() {
-        plate2d();
-        union() { translate([-L, -W]) square([L, 2*W]); tabs2d(); }
+        translate([js, T]) circle(r=r, $fn=180);
+        translate([js - r - 1, ja - jk - cl]) square([r + 1 + cl, jk + cl + 0.01]);
     }
-module right2d()
-    difference() {
-        intersection() { plate2d(); translate([0, -W]) square([L, 2*W]); }
-        tabs2d(dt_clear);
+module outline3d() linear_extrude(T) outline2d();
+
+module left_half() {
+    linear_extrude(T) intersection() {
+        plate2d(); translate([-L, -W]) square([L + js - jw, 2*W]); }
+    intersection() {
+        outline3d();
+        union() {
+            ext(2*W) translate([js - jw - 0.01, ja]) square([jw + 0.01, T - ja]);
+            for (y=hook_y) ext(hook_len, y) hook2d(jr);
+        }
     }
+}
+module right_half() {
+    linear_extrude(T) intersection() {
+        plate2d(); translate([js + j_cl, -W]) square([L, 2*W]); }
+    intersection() {
+        outline3d();
+        difference() {
+            ext(2*W) translate([js - jw + j_cl, 0])
+                square([jw + 0.01, ja - j_cv]);
+            for (y=hook_y) ext(hook_len + 2*j_cl, y) hook2d(jr + j_cl, j_cv);
+        }
+    }
+}
 
 /* ---------- standoff ---------- */
 module leg() {
@@ -126,13 +155,16 @@ module leg() {
 }
 
 /* ---------- output ---------- */
-if (part == "left")  linear_extrude(T) left2d();
-if (part == "right") linear_extrude(T) right2d();
+// left half is exported upside down (flap on the bed) so it prints without supports
+if (part == "left")  translate([0,0,T]) rotate([0,180,0]) left_half();
+if (part == "right") right_half();
+if (part == "section") projection(cut=true) rotate([-90,0,0])
+    translate([0, -hook_y[0], 0]) { left_half(); right_half(); }
 if (part == "leg")   leg();
 if (part == "preview") {
     translate([0,0,leg_h]) {
-        color("SandyBrown")  linear_extrude(T) left2d();
-        color("Peru") translate([0.5,0,0]) linear_extrude(T) right2d();
+        color("SandyBrown") left_half();
+        color("Peru") right_half();
     }
     for (p=legs) translate([p[0],p[1],0]) color("SlateGray") leg();
 }
