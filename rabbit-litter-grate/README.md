@@ -15,6 +15,8 @@ A two-piece hex-grid floor that sits 2.5" (63.5 mm) above the floor of the clear
 
 **Grid:** The hexagon openings are 14 mm from point to point (12.1 mm across the flats). The walls between them are 2.4 mm and there is a 6 mm solid rim. A solid strip down the centre holds the seam joint.
 
+**Chamfers:** All top and bottom edges have a 1 mm chamfer: the outer rim and every hex opening. Two places are left square: the seam lock edges, and the 8 openings the standoffs snap into, so the barbs have a square edge to catch.
+
 **Seam joint (tilt and fold):** The left half has a 12 mm flap on top with 6 hooks underneath. The right half has a matching ledge with 6 pockets. To assemble, tilt the left half up about 45°, drop its hooks into the pockets, and fold it down flat. The hook faces are arcs centred on the top seam edge. Flat, the halves can't pull apart, push together or slide along the seam. They come apart only by tilting the left half back up.
 
 ![joint](joint_section.png)

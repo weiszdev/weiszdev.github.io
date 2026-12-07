@@ -20,6 +20,7 @@ T        = 6.35;         // plate thickness (1/4")
 hex_vv   = 14;           // hole size, vertex-to-vertex (largest opening)
 wall     = 2.4;          // web between holes (6 x 0.4 mm lines)
 rim      = 6;            // solid border around the outside
+chamfer  = 1;            // top & bottom edge chamfer (rim + hex openings)
 seam_w   = 23;           // solid strip down the middle (must exceed jw + ~10)
 
 /* ---------- tilt-and-fold hook joint ----------
@@ -101,7 +102,7 @@ module hook2d(r, cl=0)
     }
 module outline3d() linear_extrude(T) outline2d();
 
-module left_half() {
+module left_raw() {
     linear_extrude(T) intersection() {
         plate2d(); translate([-L, -W]) square([L + js - jw, 2*W]); }
     intersection() {
@@ -112,7 +113,7 @@ module left_half() {
         }
     }
 }
-module right_half() {
+module right_raw() {
     linear_extrude(T) intersection() {
         plate2d(); translate([js + j_cl, -W]) square([L, 2*W]); }
     intersection() {
@@ -124,6 +125,28 @@ module right_half() {
         }
     }
 }
+
+/* ---------- 1 mm chamfers on top & bottom edges ----------
+   Applied to the outer rim and every hex opening. Not applied to the seam
+   lock edges or to the 8 openings the standoffs snap into (the barbs need a
+   square edge to catch).                                                  */
+module chamfer_body() hull()
+    for (sx=[-1,1], sy=[-1,1])
+        translate([sx*(L/2-corner_r), sy*(W/2-corner_r), 0]) {
+            cylinder(r1=corner_r-chamfer, r2=corner_r, h=chamfer);
+            translate([0,0,chamfer]) cylinder(r=corner_r, h=T-2*chamfer);
+            translate([0,0,T-chamfer]) cylinder(r1=corner_r, r2=corner_r-chamfer, h=chamfer);
+        }
+function is_leg(h) = len([for (g=legs) if (norm(g-h) < 0.01) 1]) > 0;
+module hole_chamfers(side) {
+    k = chamfer/cos(30);                       // 1 mm normal chamfer on a hex
+    for (h=holes) if (sign(h[0]) == side && !is_leg(h)) translate(h) {
+        translate([0,0,-0.01]) cylinder(r1=R+k+0.01, r2=R, h=chamfer+0.01, $fn=6);
+        translate([0,0,T-chamfer]) cylinder(r1=R, r2=R+k+0.01, h=chamfer+0.01, $fn=6);
+    }
+}
+module left_half()  difference() { intersection() { left_raw();  chamfer_body(); } hole_chamfers(-1); }
+module right_half() difference() { intersection() { right_raw(); chamfer_body(); } hole_chamfers(1); }
 
 /* ---------- standoff ---------- */
 module leg() {
