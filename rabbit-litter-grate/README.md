@@ -18,6 +18,8 @@ A two-piece hex-grid floor that sits 2.5" (63.5 mm) above the floor of the clear
 
 **Chamfers:** All top and bottom edges have a 1 mm chamfer: the outer rim and every hex opening. Two places are left square: the seam lock edges, and the 8 openings the standoffs snap into, so the barbs have a square edge to catch.
 
+**Finger notches:** Each half has a 24 mm chamfered notch in one outer corner, both on the same long side. Hook a finger in to lift the grate out, or to tilt the left half up and unhook it.
+
 **Seam joint (tilt and fold):** The left half has a 12 mm flap on top with 6 hooks underneath. The right half has a matching ledge with 6 pockets. To assemble, tilt the left half up about 45°, drop its hooks into the pockets, and fold it down flat. The hook faces are arcs centred on the top seam edge. Flat, the halves can't pull apart, push together or slide along the seam. They come apart only by tilting the left half back up.
 
 **Seam fasteners:** After folding the halves together, drop a pin into the slot at each end of the seam. Its tab goes through the flap and the ledge, and the head sits flush. Turn it 90° with a coin. The tab then locks under the right half's ledge, so the left half can't lift off. Turn the pins back to take the grate apart for cleaning.

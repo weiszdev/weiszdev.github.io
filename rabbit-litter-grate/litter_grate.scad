@@ -22,6 +22,8 @@ hex_vv   = 14;           // hole size, vertex-to-vertex (largest opening)
 wall     = 2.4;          // web between holes (6 x 0.4 mm lines)
 rim      = 6;            // solid border around the outside
 chamfer  = 1;            // top & bottom edge chamfer (rim + hex openings)
+notch_d  = 24;           // finger notch: diameter of the bite out of the corner
+notch_corners = [[-1,1], [1,1]];  // one outer corner per half (same long side)
 seam_w   = 23;           // solid strip down the middle (must exceed jw + ~10)
 
 /* ---------- tilt-and-fold hook joint ----------
@@ -64,6 +66,10 @@ barb_h    = 1.6;         // barb ramp height above the grate
 
 $fn = 48;
 
+// finger notch centres sit on the middle of each rounded corner
+function notch_c(c) = [c[0]*(L/2 - corner_r + corner_r*cos(45)),
+                       c[1]*(W/2 - corner_r + corner_r*sin(45))];
+
 /* ---------- derived lattice (flat-top hexes, vertices on +/-X) ---------- */
 R    = hex_vv/2;                 // hole circumradius
 F    = hex_vv*cos(30);           // hole flat-to-flat
@@ -73,6 +79,8 @@ function cy(i, j) = j*P + ((abs(i)%2==1) ? P/2 : 0);
 function lattice_ok(x, y) =
     abs(x) + R <= L/2 - rim && abs(y) + F/2 <= W/2 - rim &&
     abs(x) - R >= seam_w/2 &&
+    // keep solid material around the finger notches
+    min([for (c=notch_corners) norm([x,y] - notch_c(c))]) >= notch_d/2 + rim + R &&
     // keep clear of rounded corners
     norm([max(0, abs(x) - (L/2 - corner_r)), max(0, abs(y) - (W/2 - corner_r))])
         + R <= corner_r - rim;
@@ -164,10 +172,16 @@ module pin_holes(countersink) for (sy=[-1,1]) translate([0, sy*pin_y, 0]) {
     if (countersink) translate([0,0,T - (head_d-pin_d)/2])
         cylinder(d1=pin_d + 2*pin_cl, d2=head_d + 2*pin_cl, h=(head_d-pin_d)/2 + 0.01);
 }
+module finger_notches(side)
+    for (c=notch_corners) if (c[0] == side) translate(notch_c(c)) {
+        translate([0,0,-1]) cylinder(d=notch_d, h=T+2, $fn=96);
+        translate([0,0,-0.01]) cylinder(d1=notch_d+2*chamfer+0.02, d2=notch_d, h=chamfer+0.01, $fn=96);
+        translate([0,0,T-chamfer]) cylinder(d1=notch_d, d2=notch_d+2*chamfer+0.02, h=chamfer+0.01, $fn=96);
+    }
 module left_half()  difference() { intersection() { left_raw();  chamfer_body(); }
-                                   hole_chamfers(-1); pin_holes(true); }
+                                   hole_chamfers(-1); pin_holes(true);  finger_notches(-1); }
 module right_half() difference() { intersection() { right_raw(); chamfer_body(); }
-                                   hole_chamfers(1);  pin_holes(false); }
+                                   hole_chamfers(1);  pin_holes(false); finger_notches(1); }
 
 // fastener, modelled in place: z=0 is the grate underside, head flush at z=T
 module pin() difference() {
