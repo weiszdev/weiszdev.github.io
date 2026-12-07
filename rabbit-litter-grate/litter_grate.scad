@@ -34,8 +34,7 @@ leg_h     = 63.5;        // container floor -> underside of grate (2.5")
 leg_inset = 30;          // from outer edge (wall) to leg centre target
 seam_legs = true;        // extra pair of legs beside the seam on each half
 leg_d     = 20;          // column diameter (shoulder that carries the grate)
-foot_d    = 34;          // foot diameter on the container floor
-foot_h    = 3;
+tip_chamf = 3;           // 45-deg chamfer where the leg lands on the bin floor
 plug_clear= 0.2;         // radial clearance of plug in hex hole
 slot_w    = 3;           // slot that lets the snap prongs flex
 slot_deep = 10;          // slot continues this far down into the column
@@ -102,9 +101,9 @@ module leg() {
     rp = R - plug_clear;
     difference() {
         union() {
-            cylinder(d=foot_d, h=foot_h);
-            translate([0,0,foot_h]) cylinder(d1=foot_d, d2=leg_d, h=6);
-            cylinder(d=leg_d, h=leg_h);
+            // plain column, chamfered at the bottom so it lands on the bin
+            cylinder(d1=leg_d - 2*tip_chamf, d2=leg_d, h=tip_chamf);
+            translate([0,0,tip_chamf]) cylinder(d=leg_d, h=leg_h - tip_chamf);
             // plug that fills the hex hole
             translate([0,0,leg_h]) cylinder(r=rp, h=T, $fn=6);
             // barbs on the two flexing (+/-X) prongs

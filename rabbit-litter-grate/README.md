@@ -8,7 +8,7 @@ A two-piece hex-grid floor that sits 2.5" (63.5 mm) above the floor of the clear
 |---|---|---|
 | `grate_left.stl` | 1× | 186.5 × 234 × 6.35 mm, has the dovetail tabs |
 | `grate_right.stl` | 1× | 178.5 × 234 × 6.35 mm, has the dovetail sockets |
-| `standoff_x8.stl` | 8× | 71 mm tall. Print it upright, with the foot on the bed |
+| `standoff_x8.stl` | 8× | 71 mm tall. Print it upright, with the chamfered end on the bed |
 | `litter_grate.scad` | — | Parametric source for all the parts |
 
 **Dimensions:** The 357 × 234 mm outline with an 18 mm corner radius was measured from a photo, using a 3" Post-it note for scale. Measure your cardboard template, set `L` and `W` in the `.scad` file and re-export.
